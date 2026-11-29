@@ -233,10 +233,11 @@
 }
 
 .bilibili-cover {
+  position: relative;
   display: grid;
   place-items: center;
   width: 76px;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 7px;
   background: var(--surface-2);
@@ -244,10 +245,21 @@
   font-weight: 700;
 }
 
-.bilibili-cover img {
+.bilibili-cover-blur {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  filter: blur(14px) saturate(140%);
+}
+
+.bilibili-cover-image {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .bilibili-actions {

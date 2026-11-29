@@ -125,7 +125,14 @@ export function ArtworkLightbox({ track, source, onClose }: ArtworkLightboxProps
         style={{ '--lightbox-scale': scale, '--lightbox-y': `${offsetY}px` } as React.CSSProperties}
       >
         <div className="lightbox-image" onClick={(event) => event.stopPropagation()}>
-          <CoverArt track={{ ...track, cover: source ?? track.cover }} className="lightbox-cover" alt={t('a11y.cover', { title: track.title })} eager showKind />
+          <CoverArt
+            track={{ ...track, cover: source ?? track.cover }}
+            className="lightbox-cover"
+            alt={t('a11y.cover', { title: track.title })}
+            eager
+            showKind
+            preserveAspect
+          />
         </div>
       </div>
     </div>,

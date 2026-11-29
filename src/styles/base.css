@@ -1451,15 +1451,55 @@ svg {
 .cover-art {
   position: relative;
   overflow: hidden;
+  aspect-ratio: 1 / 1;
   border-radius: 12px;
   background: var(--surface-3);
   isolation: isolate;
 }
 
-.cover-art > img {
+/* Non-square artwork is shown in full over a blurred, colour-matched
+   enlargement of itself, so every UI tile stays exactly 1:1. */
+.cover-art-blur {
+  position: absolute;
+  inset: -8%;
+  z-index: 0;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  filter: blur(18px) saturate(145%);
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+.cover-art-image {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+}
+
+.cover-art.is-original {
+  width: auto;
+  height: auto;
+  max-width: 88vw;
+  max-height: 84vh;
+  aspect-ratio: auto;
+  background: transparent;
+}
+
+.cover-art.is-original .cover-art-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 88vw;
+  max-height: 84vh;
+  object-fit: contain;
+}
+
+.cover-art.is-original .cover-fallback {
+  width: min(76vw, 76vh, 760px);
+  aspect-ratio: 1 / 1;
 }
 
 .cover-fallback {
@@ -1493,6 +1533,7 @@ svg {
 
 .cover-kind {
   position: absolute;
+  z-index: 2;
   right: 6px;
   bottom: 6px;
   display: grid;

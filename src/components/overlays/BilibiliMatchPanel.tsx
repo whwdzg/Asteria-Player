@@ -154,7 +154,12 @@ export function BilibiliMatchPanel({ track }: BilibiliMatchPanelProps): React.Re
         {results.map((video) => (
           <article className="online-match-card bilibili-card" key={video.bvid}>
             <a className="bilibili-cover" href={video.bvid ? bilibiliVideoUrl(video.bvid) : undefined} target={video.bvid ? '_blank' : undefined} rel="noreferrer" aria-label={video.title}>
-              {video.cover ? <img src={video.cover} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span>B</span>}
+              {video.cover ? (
+                <>
+                  <img className="bilibili-cover-blur" src={video.cover} alt="" aria-hidden="true" loading="lazy" referrerPolicy="no-referrer" />
+                  <img className="bilibili-cover-image" src={video.cover} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                </>
+              ) : <span>B</span>}
             </a>
             <div className="online-match-copy">
               <strong>{video.title}</strong>

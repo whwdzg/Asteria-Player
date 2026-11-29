@@ -94,10 +94,10 @@
   transition: filter 160ms linear;
 }
 
-.np-cover img {
+.np-cover .cover-art-image {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .np-cover-sheen {
@@ -320,8 +320,14 @@
 }
 
 .lightbox-image {
-  width: min(78vw, 78vh, 780px);
-  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  max-width: 88vw;
+  max-height: 84vh;
+  aspect-ratio: auto;
   transform: translateY(var(--lightbox-y, 0)) scale(var(--lightbox-scale, 1));
   transition: transform 260ms var(--ease-swift);
   will-change: transform;
@@ -332,17 +338,22 @@
 }
 
 .lightbox-cover {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: 1 / 1;
+  width: auto;
+  height: auto;
+  max-width: 88vw;
+  max-height: 84vh;
+  aspect-ratio: auto;
   border-radius: 18px;
+  background: transparent;
   box-shadow: 0 40px 110px rgba(0, 0, 0, 0.6);
 }
 
-.lightbox-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.lightbox-cover .cover-art-image {
+  width: auto;
+  height: auto;
+  max-width: 88vw;
+  max-height: 84vh;
+  object-fit: contain;
 }
 
 /* ------------------------------------------------------------------ lyrics */
