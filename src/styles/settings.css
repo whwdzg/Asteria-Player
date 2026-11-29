@@ -1151,3 +1151,16 @@
   width: 14px;
   height: 14px;
 }
+
+.install-store-row {
+  align-items: center;
+  padding: 10px;
+  margin-bottom: 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface-2));
+}
+
+.install-store-link {
+  text-decoration: none;
+}

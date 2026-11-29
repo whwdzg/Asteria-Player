@@ -561,5 +561,12 @@
   "queue.packExportFailed": "Could not export the pack",
   "queue.exporting": "Exporting…",
   "settings.installBenefitFiles": "Open audio, video and .astpp files with Asteria Player from Windows Explorer after installation. Windows may ask you to choose the app the first time.",
-  "settings.installUsageOpenWith": "Use Explorer’s “Open with” / double-click for an associated media file; the file is imported into the PWA and becomes current."
+  "settings.installUsageOpenWith": "Use Explorer’s “Open with” / double-click for an associated media file; the file is imported into the PWA and becomes current.",
+  "welcome.storeHint": "On Windows, install Asteria Player from Microsoft Store. It is the most reliable option and keeps playlists in the app container, away from browser storage cleanup.",
+  "welcome.installFromStore": "Install from Microsoft Store",
+  "welcome.storeWeb": "Open web Store page",
+  "settings.storeTitle": "Microsoft Store version",
+  "settings.storeHint": "Recommended on Windows: the Store build is the most reliable and helps prevent browser storage cleanup from removing your playlists.",
+  "settings.storeInstall": "Install from Microsoft Store",
+  "settings.storeWeb": "Web Store page"
 }

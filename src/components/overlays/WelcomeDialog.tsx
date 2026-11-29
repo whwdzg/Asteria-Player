@@ -9,6 +9,11 @@ import {
 import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { promptPwaInstall, subscribeInstallPrompt } from '../../lib/pwaInstall';
+import {
+  isMicrosoftStoreRecommended,
+  MICROSOFT_STORE_PROTOCOL_URL,
+  MICROSOFT_STORE_WEB_URL,
+} from '../../lib/pwaStore';
 import { useUiStore } from '../../state/ui';
 import { Modal } from '../common/Modal';
 
@@ -33,6 +38,7 @@ export function WelcomeDialog({
   const { t } = useI18n();
   const [installAvailable, setInstallAvailable] = useState(false);
   const [installHelp, setInstallHelp] = useState(false);
+  const storeRecommended = isMicrosoftStoreRecommended();
 
   useEffect(() => subscribeInstallPrompt(setInstallAvailable), []);
 
@@ -81,21 +87,42 @@ export function WelcomeDialog({
           <div className="welcome-pwa-hint">
             <PhoneDesktop24Regular />
             <div className="welcome-pwa-copy">
-              <span>{t('welcome.pwaHint')}</span>
-              <button
-                type="button"
-                className={`fluent-button welcome-pwa-install ${installAvailable ? 'primary' : ''}`.trim()}
-                onClick={() => void install()}
-              >
-                <ArrowDownload24Regular /> {t('welcome.installPwa')}
-              </button>
-              {installHelp ? (
-                <div className="welcome-pwa-guide">
-                  <span>{t('welcome.installUnavailable')}</span>
-                  <span>{t('settings.installChromium')}</span>
-                  <span>{t('settings.installIos')}</span>
+              <span>{storeRecommended ? t('welcome.storeHint') : t('welcome.pwaHint')}</span>
+              {storeRecommended ? (
+                <div className="welcome-store-actions">
+                  <a
+                    className="fluent-button primary welcome-pwa-install welcome-store-link"
+                    href={MICROSOFT_STORE_PROTOCOL_URL}
+                  >
+                    <ArrowDownload24Regular /> {t('welcome.installFromStore')}
+                  </a>
+                  <a
+                    className="text-button welcome-store-web"
+                    href={MICROSOFT_STORE_WEB_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t('welcome.storeWeb')}
+                  </a>
                 </div>
-              ) : null}
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className={`fluent-button welcome-pwa-install ${installAvailable ? 'primary' : ''}`.trim()}
+                    onClick={() => void install()}
+                  >
+                    <ArrowDownload24Regular /> {t('welcome.installPwa')}
+                  </button>
+                  {installHelp ? (
+                    <div className="welcome-pwa-guide">
+                      <span>{t('welcome.installUnavailable')}</span>
+                      <span>{t('settings.installChromium')}</span>
+                      <span>{t('settings.installIos')}</span>
+                    </div>
+                  ) : null}
+                </>
+              )}
             </div>
           </div>
         ) : null}

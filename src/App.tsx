@@ -34,6 +34,7 @@ import { loadDemoLibrary } from './lib/demo';
 import { getDemoPreference, hasUsedApp, markAppUsed, setDemoPreference } from './lib/demoPreference';
 import { findUnreadableTracks } from './lib/mediaIntegrity';
 import { isPwaStandalone, restorePwaLibrary, startPwaLibraryPersistence } from './lib/pwaLibrary';
+import { isMicrosoftStoreRecommended } from './lib/pwaStore';
 import { coverThemeColor, NEUTRAL_PLAYER_ACCENT } from './lib/coverTheme';
 import { clamp } from './lib/format';
 import { collectDroppedFiles } from './lib/mediaFiles';
@@ -605,7 +606,7 @@ export default function App(): React.ReactElement {
       />
       {welcomeOpen ? (
         <WelcomeDialog
-          showPwaHint={welcomePwaHint && !isPwaStandalone()}
+          showPwaHint={(welcomePwaHint || isMicrosoftStoreRecommended()) && !isPwaStandalone()}
           onOpenFiles={() => { markAppUsed(); setWelcomeOpen(false); openFiles(); }}
           onOpenFolder={() => { markAppUsed(); setWelcomeOpen(false); openFolder(); }}
           onOpenUrl={() => { markAppUsed(); setWelcomeOpen(false); openUrl(); }}

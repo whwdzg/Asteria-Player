@@ -114,6 +114,7 @@ Asteria Player Pack 格式见 [docs/asteria-pack.md](docs/asteria-pack.md)。
 - 随机播放会实际打乱当前播放列表并按乱序顺序向前播放；切换到列表循环、单曲循环或顺序播放时恢复打乱前的原始顺序。
 - PWA manifest 按 PWABuilder 要求补齐 `id`、`dir`、独立的 any/maskable 图标、96px 快捷方式图标、宽/窄截图、快捷方式和文件处理声明。
 - 安装后的桌面 PWA 使用 Window Controls Overlay 沉浸标题栏：页眉融入系统标题栏，可直接拖动窗口；标题栏区域使用不透明背景，页面内容、弹窗和队列都不会显示到标题栏后面。普通网页和移动端不受影响。
+- Windows 普通浏览器首次打开及设置安装板块优先推荐 Microsoft Store 版本，提示可避免浏览器清理歌单；提供商店协议链接和网页版商店链接。
 - 已安装为 PWA（包括 Window Controls Overlay 模式）时不再显示安装提示；首次引导直接关闭或点击窗口外会关闭引导并清除示例内容。
 - 安装 PWA 后支持系统文件关联：Windows / Chromium 桌面可从资源管理器用 Asteria Player 打开音频、视频和 `.astpp`。打开文件会自动导入、选中并开始播放；首次使用可能需要在 Windows「打开方式」中选择 Asteria Player。若安装的是旧版本，请重新安装或更新 PWA 以注册新的文件类型。
 - 手机播放列表默认以全屏展开模式打开，隐藏展开/收起控制；触摸设备始终使用全屏、不透明队列以减少合成开销。

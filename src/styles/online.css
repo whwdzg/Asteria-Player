@@ -596,3 +596,19 @@
     order: -1;
   }
 }
+
+.welcome-store-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.welcome-store-actions .welcome-store-link,
+.welcome-store-actions .welcome-store-web {
+  text-decoration: none;
+}
+
+.welcome-store-web {
+  font-size: 10px;
+}

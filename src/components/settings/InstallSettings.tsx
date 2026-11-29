@@ -8,6 +8,11 @@ import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { isPwaStandalone } from '../../lib/pwaLibrary';
 import { promptPwaInstall, subscribeInstallPrompt } from '../../lib/pwaInstall';
+import {
+  isMicrosoftStoreRecommended,
+  MICROSOFT_STORE_PROTOCOL_URL,
+  MICROSOFT_STORE_WEB_URL,
+} from '../../lib/pwaStore';
 import { useUiStore } from '../../state/ui';
 import { Modal } from '../common/Modal';
 
@@ -18,6 +23,7 @@ export function InstallSettings(): React.ReactElement {
   const [available, setAvailable] = useState(false);
   const [installed, setInstalled] = useState(() => isPwaStandalone());
   const [helpOpen, setHelpOpen] = useState(false);
+  const storeRecommended = isMicrosoftStoreRecommended();
 
   useEffect(() => subscribeInstallPrompt(setAvailable), []);
 
@@ -39,6 +45,28 @@ export function InstallSettings(): React.ReactElement {
       <h3 id="settings-install" className="section-title">
         <PhoneDesktop24Regular /> {t('settings.install')}
       </h3>
+      {storeRecommended ? (
+        <div className="setting-row install-row install-store-row">
+          <div className="setting-label">
+            <span>{t('settings.storeTitle')}</span>
+            <small>{t('settings.storeHint')}</small>
+          </div>
+          <div className="install-actions">
+            <a className="fluent-button primary install-store-link" href={MICROSOFT_STORE_PROTOCOL_URL}>
+              <ArrowDownload24Regular /> {t('settings.storeInstall')}
+            </a>
+            <a
+              className="fluent-button install-store-link"
+              href={MICROSOFT_STORE_WEB_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('settings.storeWeb')}
+            </a>
+          </div>
+        </div>
+      ) : null}
+
       <div className="setting-row install-row">
         <div className="setting-label">
           <span>{t('settings.installApp')}</span>
