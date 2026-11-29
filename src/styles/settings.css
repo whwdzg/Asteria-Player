@@ -1164,3 +1164,10 @@
 .install-store-link {
   text-decoration: none;
 }
+
+.storage-usage-note {
+  margin: 8px 0 0;
+  color: var(--text-3);
+  font-size: 9.5px;
+  line-height: 1.45;
+}

@@ -1,5 +1,6 @@
 import type { Track } from './types';
 import { getPwaLibraryUsage } from './pwaLibrary';
+import { trackFileHandle } from './fileHandles';
 
 export interface StorageUsage {
   media: number;
@@ -9,6 +10,7 @@ export interface StorageUsage {
   cache: number;
   settings: number;
   other: number;
+  localFiles: number;
   total: number;
   quota: number;
   persisted: boolean;
@@ -115,7 +117,13 @@ export async function measureStorageUsage(tracks: Track[]): Promise<StorageUsage
   ]);
 
   let media = 0;
+  let localFiles = 0;
   for (const track of tracks) {
+    // Handle-backed tracks are references to files outside the origin quota.
+    if (trackFileHandle(track.id)) {
+      localFiles += 1;
+      continue;
+    }
     if (track.fileSize) media += track.fileSize;
     else if (track.src.startsWith('blob:')) media += await blobSize(track.src);
   }
@@ -152,6 +160,7 @@ export async function measureStorageUsage(tracks: Track[]): Promise<StorageUsage
     pwa,
     cache,
     settings,
+    localFiles,
     other: Math.max(0, total - browserKnown),
     total,
     quota,

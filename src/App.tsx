@@ -38,6 +38,8 @@ import { isMicrosoftStoreRecommended } from './lib/pwaStore';
 import { coverThemeColor, NEUTRAL_PLAYER_ACCENT } from './lib/coverTheme';
 import { clamp } from './lib/format';
 import { collectDroppedFiles } from './lib/mediaFiles';
+import { attachFileHandle } from './lib/fileHandles';
+import { attachDroppedFileHandles, collectDroppedFileHandles } from './lib/filePicker';
 import { clearDeepLink, parseDeepLink } from './lib/deepLink';
 import { player } from './player/engine';
 import { useImporter } from './player/ImportProvider';
@@ -237,7 +239,11 @@ export default function App(): React.ReactElement {
   const [welcomePwaHint, setWelcomePwaHint] = useState(false);
   const [bootReady, setBootReady] = useState(false);
 
-  useFileLaunch((files) => {
+  useFileLaunch((files, handles) => {
+    files.forEach((file, index) => {
+      const handle = handles[index];
+      if (handle) attachFileHandle(file, handle);
+    });
     setWelcomeOpen(false);
     markAppUsed();
     void importFiles(files, true).then(() => {
@@ -542,7 +548,14 @@ export default function App(): React.ReactElement {
       dragCounter.current = 0;
       useUiStore.getState().setDragActive(false);
       if (!event.dataTransfer) return;
-      void collectDroppedFiles(event.dataTransfer).then((files) => importFiles(files));
+      const dataTransfer = event.dataTransfer;
+      const filesPromise = collectDroppedFiles(dataTransfer);
+      const handlesPromise = collectDroppedFileHandles(dataTransfer);
+      void Promise.all([filesPromise, handlesPromise])
+        .then(([files, handles]) => {
+          attachDroppedFileHandles(files, handles);
+          return importFiles(files);
+        });
     };
     window.addEventListener('dragenter', onDragEnter);
     window.addEventListener('dragover', onDragOver);

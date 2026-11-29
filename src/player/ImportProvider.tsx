@@ -16,6 +16,8 @@ import { useUiStore } from '../state/ui';
 import { player } from '../player/engine';
 import { useI18n } from '../i18n/I18nProvider';
 import { useSettingsStore } from '../state/settings';
+import { fileHandleForFile, forgetTrackFileHandle, rememberTrackFileHandle } from '../lib/fileHandles';
+import { canPickLocalFiles, canPickLocalFolder, pickLocalFiles, pickLocalFolder } from '../lib/filePicker';
 const UrlImportDialog = lazy(() => import('../components/overlays/UrlImportDialog').then((module) => ({ default: module.UrlImportDialog })));
 
 interface ImportContextValue {
@@ -44,9 +46,14 @@ export function ImportProvider({ children }: { children: ReactNode }): ReactNode
   const [busy, setBusy] = useState(false);
   const [urlOpen, setUrlOpen] = useState(false);
 
-  const addImportedTrack = useCallback((track: Track): Track | null => {
+  const addImportedTrack = useCallback((track: Track, sourceFile?: File): Track | null => {
+    const fileHandle = sourceFile ? fileHandleForFile(sourceFile) : undefined;
+    if (fileHandle) rememberTrackFileHandle(track.id, fileHandle);
     const accepted = useLibraryStore.getState().addTracks([track]);
-    if (!accepted.length) return null;
+    if (!accepted.length) {
+      if (fileHandle) forgetTrackFileHandle(track.id);
+      return null;
+    }
     markAppUsed();
     setDemoPreference('import');
 
@@ -98,8 +105,8 @@ export function ImportProvider({ children }: { children: ReactNode }): ReactNode
       const { importFiles: readFiles } = await import('../lib/importer');
       const result = mediaFiles.length ? await readFiles(mediaFiles, (done, total) => {
         useUiStore.getState().setImporting({ done, total });
-      }, (track) => {
-        const added = addImportedTrack(track);
+      }, (track, file) => {
+        const added = addImportedTrack(track, file);
         if (added) {
           imported += 1;
           firstImported ??= added;
@@ -170,6 +177,36 @@ export function ImportProvider({ children }: { children: ReactNode }): ReactNode
     }
   }, [addImportedTrack, busy, t]);
 
+  const openFiles = useCallback((): void => {
+    if (!canPickLocalFiles()) {
+      fileInput.current?.click();
+      return;
+    }
+    void (async () => {
+      try {
+        const files = await pickLocalFiles();
+        if (files.length) await importFiles(files);
+      } catch (error) {
+        if ((error as DOMException | undefined)?.name !== 'AbortError') fileInput.current?.click();
+      }
+    })();
+  }, [importFiles]);
+
+  const openFolder = useCallback((): void => {
+    if (!canPickLocalFolder()) {
+      folderInput.current?.click();
+      return;
+    }
+    void (async () => {
+      try {
+        const files = await pickLocalFolder();
+        if (files.length) await importFiles(files);
+      } catch (error) {
+        if ((error as DOMException | undefined)?.name !== 'AbortError') folderInput.current?.click();
+      }
+    })();
+  }, [importFiles]);
+
   const handleInput = (event: React.ChangeEvent<HTMLInputElement>): void => {
     const files = Array.from(event.currentTarget.files ?? []);
     event.currentTarget.value = '';
@@ -179,8 +216,8 @@ export function ImportProvider({ children }: { children: ReactNode }): ReactNode
   return (
     <ImportContext.Provider
       value={{
-        openFiles: () => fileInput.current?.click(),
-        openFolder: () => folderInput.current?.click(),
+        openFiles,
+        openFolder,
         openUrl: () => setUrlOpen(true),
         importFiles,
         importUrls,

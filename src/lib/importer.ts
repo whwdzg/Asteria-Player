@@ -207,7 +207,7 @@ async function readText(file: File): Promise<string> {
 export async function importFiles(
   files: File[],
   onProgress?: ProgressCallback,
-  onTrack?: (track: Track) => void,
+  onTrack?: (track: Track, file: File) => void,
 ): Promise<ImportResult> {
   const unique = Array.from(new Map(files.map((file) => [`${filePath(file)}:${file.size}:${file.lastModified}`, file])).values());
   const { groups, orphans } = groupFiles(unique);
@@ -300,7 +300,7 @@ export async function importFiles(
         danmakuText,
         addedAt: Date.now(),
       };
-      if (onTrack) onTrack(track);
+      if (onTrack) onTrack(track, group.media);
       else tracks.push(track);
     } catch (error) {
       warnings.push(`${group.media.name}: ${error instanceof Error ? error.message : String(error)}`);

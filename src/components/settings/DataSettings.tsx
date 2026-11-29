@@ -131,6 +131,11 @@ export function DataSettings(): React.ReactElement {
                 </div>
               ))}
             </div>
+            {usage.localFiles ? (
+              <p className="storage-usage-note">
+                {t('settings.storageLocalFiles', { count: usage.localFiles })}
+              </p>
+            ) : null}
           </>
         ) : <p className="storage-usage-loading">{t('settings.storageMeasuring')}</p>}
       </div>

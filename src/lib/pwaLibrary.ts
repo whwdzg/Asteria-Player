@@ -1,5 +1,6 @@
 import type { Track } from './types';
 import { useLibraryStore } from '../state/library';
+import { forgetTrackFileHandle, rememberTrackFileHandle, trackFileHandle, type LocalFileHandle } from './fileHandles';
 
 const DB_NAME = 'asteria-pwa-library';
 const DB_VERSION = 1;
@@ -11,6 +12,7 @@ interface StoredTrack {
   id: string;
   track: Omit<Track, 'src' | 'cover'> & { src?: string; cover?: string };
   media?: Blob;
+  mediaHandle?: LocalFileHandle;
   coverBlob?: Blob;
 }
 
@@ -89,11 +91,14 @@ async function persistTrack(track: Track): Promise<void> {
   if (track.source === 'demo') return;
   const db = await openDatabase();
   const { src, cover, ...metadata } = track;
+  const mediaHandle = trackFileHandle(track.id);
   let media: Blob | undefined;
   let remoteSrc = src;
-  if (src.startsWith('blob:')) {
+  if (!mediaHandle && src.startsWith('blob:')) {
     media = await blobFromUrl(src);
     if (!media) return;
+    remoteSrc = '';
+  } else if (mediaHandle) {
     remoteSrc = '';
   }
   let coverBlob: Blob | undefined;
@@ -107,6 +112,7 @@ async function persistTrack(track: Track): Promise<void> {
     id: track.id,
     track: { ...metadata, src: remoteSrc, cover: coverValue },
     media,
+    mediaHandle,
     coverBlob,
   };
   const transaction = db.transaction(TRACK_STORE, 'readwrite');
@@ -118,6 +124,7 @@ async function persistTrack(track: Track): Promise<void> {
 }
 
 async function deleteTrack(id: string): Promise<void> {
+  forgetTrackFileHandle(id);
   const db = await openDatabase();
   const transaction = db.transaction(TRACK_STORE, 'readwrite');
   transaction.objectStore(TRACK_STORE).delete(id);
@@ -161,7 +168,20 @@ export async function restorePwaLibrary(): Promise<RestoredPwaLibrary | null> {
     const session = await requestResult(sessionRequest);
     const tracks: Track[] = [];
     for (const record of records) {
-      const src = record.media ? URL.createObjectURL(record.media) : record.track.src;
+      let src = '';
+      if (record.mediaHandle) {
+        try {
+          // Read the real file on demand; no media copy is stored in IndexedDB.
+          src = URL.createObjectURL(await record.mediaHandle.getFile());
+          rememberTrackFileHandle(record.id, record.mediaHandle);
+        } catch {
+          if (record.media) src = URL.createObjectURL(record.media);
+        }
+      } else if (record.media) {
+        src = URL.createObjectURL(record.media);
+      } else {
+        src = record.track.src ?? '';
+      }
       if (!src) continue;
       tracks.push({
         ...record.track,

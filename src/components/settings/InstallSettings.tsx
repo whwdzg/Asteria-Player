@@ -104,6 +104,7 @@ export function InstallSettings(): React.ReactElement {
             <li>{t('settings.installBenefitWindow')}</li>
             <li>{t('settings.installBenefitOffline')}</li>
             <li>{t('settings.installBenefitFiles')}</li>
+            <li>{t('settings.installBenefitLocalFiles')}</li>
           </ul>
 
           <h4>{t('settings.installUsage')}</h4>
