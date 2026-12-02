@@ -570,5 +570,6 @@
   "settings.storeInstall": "從 Microsoft Store 安裝",
   "settings.storeWeb": "網頁版商店",
   "settings.installBenefitLocalFiles": "本地媒體保留在原位置：持久化媒體庫保存檔案引用，不把媒體複製到應用程式儲存。",
-  "settings.storageLocalFiles": "{{count}} 個本地媒體使用檔案引用，不複製到應用程式儲存，也不佔用應用程式儲存空間。"
+  "settings.storageLocalFiles": "{{count}} 個本地媒體使用檔案引用，不複製到應用程式儲存，也不佔用應用程式儲存空間。",
+  "toast.localFilesPermission": "重新開啟後需要讀取本地檔案的權限，點擊任意位置重新連接本地媒體。"
 }

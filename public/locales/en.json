@@ -570,5 +570,6 @@
   "settings.storeInstall": "Install from Microsoft Store",
   "settings.storeWeb": "Web Store page",
   "settings.installBenefitLocalFiles": "Local media files stay where they are: the persisted library keeps file references instead of copying media into app storage.",
-  "settings.storageLocalFiles": "{{count}} local media file references are outside app storage and are not copied into the app."
+  "settings.storageLocalFiles": "{{count}} local media file references are outside app storage and are not copied into the app.",
+  "toast.localFilesPermission": "Local media needs read permission after reopening. Click anywhere to reconnect the files."
 }

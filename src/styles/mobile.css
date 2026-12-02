@@ -1144,10 +1144,10 @@
 .is-wco .app-header {
   position: fixed;
   top: var(--wco-titlebar-top);
-  left: env(titlebar-area-x, 0px);
+  left: 0;
   right: auto;
   display: flex;
-  width: env(titlebar-area-width, 100%);
+  width: 100vw;
   height: var(--wco-titlebar-height);
   padding: 0 12px;
   border: 0;

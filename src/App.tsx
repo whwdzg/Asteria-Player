@@ -33,7 +33,7 @@ import { useI18n } from './i18n/I18nProvider';
 import { loadDemoLibrary } from './lib/demo';
 import { getDemoPreference, hasUsedApp, markAppUsed, setDemoPreference } from './lib/demoPreference';
 import { findUnreadableTracks } from './lib/mediaIntegrity';
-import { isPwaStandalone, restorePwaLibrary, startPwaLibraryPersistence } from './lib/pwaLibrary';
+import { isPwaStandalone, pendingLocalFileCount, resolvePendingLocalFileHandles, restorePwaLibrary, startPwaLibraryPersistence } from './lib/pwaLibrary';
 import { isMicrosoftStoreRecommended } from './lib/pwaStore';
 import { coverThemeColor, NEUTRAL_PLAYER_ACCENT } from './lib/coverTheme';
 import { clamp } from './lib/format';
@@ -238,6 +238,7 @@ export default function App(): React.ReactElement {
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [welcomePwaHint, setWelcomePwaHint] = useState(false);
   const [bootReady, setBootReady] = useState(false);
+  const [localFilesPending, setLocalFilesPending] = useState(false);
 
   useFileLaunch((files, handles) => {
     files.forEach((file, index) => {
@@ -303,6 +304,7 @@ export default function App(): React.ReactElement {
         if (restored?.tracks.length) {
           const library = useLibraryStore.getState();
           library.setDemoTracks(restored.tracks);
+          setLocalFilesPending(pendingLocalFileCount() > 0);
           const known = new Set(restored.tracks.map((track) => track.id));
           if (restored.session) {
             const queue = restored.session.queue.filter((id) => known.has(id));
@@ -315,7 +317,7 @@ export default function App(): React.ReactElement {
           player.initialize();
           const state = useLibraryStore.getState();
           const current = state.tracks.find((track) => track.id === state.currentId);
-          if (current) {
+          if (current?.src) {
             player.load(current, {
               autoplay: false,
               position: current.id === useSettingsStore.getState().lastTrackId
@@ -327,7 +329,7 @@ export default function App(): React.ReactElement {
           }
           setBootReady(true);
           window.setTimeout(() => {
-            void findUnreadableTracks(restored.tracks, { timeout: 3000, concurrency: 2 })
+            void findUnreadableTracks(restored.tracks.filter((track) => Boolean(track.src)), { timeout: 3000, concurrency: 2 })
               .then((invalid) => {
                 if (invalid.length) useUiStore.getState().promptScanMedia(invalid.length);
               })
@@ -389,6 +391,39 @@ export default function App(): React.ReactElement {
       window.addEventListener('keydown', resumeAfterGesture, { once: true });
     });
   }, [bootReady, importUrls]);
+
+  useEffect(() => {
+    if (!bootReady || !localFilesPending) return;
+    let resolving = false;
+    const resolve = async (): Promise<void> => {
+      if (resolving) return;
+      resolving = true;
+      try {
+        const restored = await resolvePendingLocalFileHandles();
+        if (restored.length) {
+          const state = useLibraryStore.getState();
+          const current = state.tracks.find((track) => track.id === state.currentId);
+          if (current?.src) player.load(current, { autoplay: false });
+          else player.ensureCurrent();
+        }
+      } finally {
+        resolving = false;
+        setLocalFilesPending(pendingLocalFileCount() > 0);
+      }
+    };
+    const onGesture = (): void => { void resolve(); };
+    window.addEventListener('pointerdown', onGesture, { capture: true });
+    window.addEventListener('keydown', onGesture, { capture: true });
+    return () => {
+      window.removeEventListener('pointerdown', onGesture, { capture: true });
+      window.removeEventListener('keydown', onGesture, { capture: true });
+    };
+  }, [bootReady, localFilesPending]);
+
+  useEffect(() => {
+    if (!bootReady || !localFilesPending) return;
+    useUiStore.getState().pushToast(t('toast.localFilesPermission'));
+  }, [bootReady, localFilesPending, t]);
 
   useEffect(() => {
     if (!bootReady) return;

@@ -15,14 +15,17 @@ type NavigatorWithControlsOverlay = Navigator & {
 export function useWindowControlsOverlay(): void {
   useEffect(() => {
     const overlay = (navigator as NavigatorWithControlsOverlay).windowControlsOverlay;
-    if (!overlay) return;
+    const mode = window.matchMedia?.('(display-mode: window-controls-overlay)');
+    if (!overlay && !mode) return;
     const update = (): void => {
-      document.documentElement.classList.toggle('is-wco', overlay.visible);
+      document.documentElement.classList.toggle('is-wco', Boolean(overlay?.visible || mode?.matches));
     };
     update();
-    overlay.addEventListener('geometrychange', update);
+    overlay?.addEventListener('geometrychange', update);
+    mode?.addEventListener('change', update);
     return () => {
-      overlay.removeEventListener('geometrychange', update);
+      overlay?.removeEventListener('geometrychange', update);
+      mode?.removeEventListener('change', update);
       document.documentElement.classList.remove('is-wco');
     };
   }, []);

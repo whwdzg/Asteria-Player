@@ -570,5 +570,6 @@
   "settings.storeInstall": "Microsoft Store からインストール",
   "settings.storeWeb": "Web ストア",
   "settings.installBenefitLocalFiles": "ローカルメディアは元の場所に残ります。永続ライブラリはメディアをアプリ領域にコピーせず、ファイル参照を保存します。",
-  "settings.storageLocalFiles": "{{count}} 件のローカルメディアはファイル参照として扱われ、アプリ領域にコピーされません。"
+  "settings.storageLocalFiles": "{{count}} 件のローカルメディアはファイル参照として扱われ、アプリ領域にコピーされません。",
+  "toast.localFilesPermission": "再起動後にローカルメディアの読み取り許可が必要です。任意の場所をクリックして再接続してください。"
 }

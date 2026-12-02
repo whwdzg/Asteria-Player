@@ -61,7 +61,7 @@ export class PlayerEngine {
     this.setupMediaSession();
 
     const track = this.currentTrack();
-    if (track) this.load(track, { autoplay: false, position: useSettingsStore.getState().lastPosition });
+    if (track?.src) this.load(track, { autoplay: false, position: useSettingsStore.getState().lastPosition });
   }
 
   get videoElement(): HTMLVideoElement | null {
@@ -236,6 +236,8 @@ export class PlayerEngine {
   }
 
   load(track: Track, options: { autoplay?: boolean; position?: number } = {}): void {
+    // A restored local handle may still be waiting for read permission.
+    if (!track.src) return;
     this.initialize();
     const element = this.elementFor(track);
     if (!element) return;

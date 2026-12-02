@@ -53,6 +53,8 @@ export function isPwaStandalone(): boolean {
   return Boolean(overlay?.visible);
 }
 
+const pendingFileHandles = new Map<string, LocalFileHandle>();
+
 let databasePromise: Promise<IDBDatabase> | null = null;
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -124,6 +126,7 @@ async function persistTrack(track: Track): Promise<void> {
 }
 
 async function deleteTrack(id: string): Promise<void> {
+  pendingFileHandles.delete(id);
   forgetTrackFileHandle(id);
   const db = await openDatabase();
   const transaction = db.transaction(TRACK_STORE, 'readwrite');
@@ -169,20 +172,29 @@ export async function restorePwaLibrary(): Promise<RestoredPwaLibrary | null> {
     const tracks: Track[] = [];
     for (const record of records) {
       let src = '';
+      let needsPermission = false;
       if (record.mediaHandle) {
         try {
           // Read the real file on demand; no media copy is stored in IndexedDB.
           src = URL.createObjectURL(await record.mediaHandle.getFile());
           rememberTrackFileHandle(record.id, record.mediaHandle);
         } catch {
-          if (record.media) src = URL.createObjectURL(record.media);
+          if (record.media) {
+            src = URL.createObjectURL(record.media);
+          } else {
+            // Keep the playlist entry even when Chromium needs a fresh read
+            // permission after a PWA restart. The first gesture reconnects it.
+            rememberTrackFileHandle(record.id, record.mediaHandle);
+            pendingFileHandles.set(record.id, record.mediaHandle);
+            needsPermission = true;
+          }
         }
       } else if (record.media) {
         src = URL.createObjectURL(record.media);
       } else {
         src = record.track.src ?? '';
       }
-      if (!src) continue;
+      if (!src && !needsPermission) continue;
       tracks.push({
         ...record.track,
         src,
@@ -195,6 +207,48 @@ export async function restorePwaLibrary(): Promise<RestoredPwaLibrary | null> {
     console.warn('PWA library restore failed', error);
     return null;
   }
+}
+
+/** Number of restored tracks whose local file handle currently needs permission. */
+export function pendingLocalFileCount(): number {
+  return pendingFileHandles.size;
+}
+
+/**
+ * Re-requests read permission for handles that could not be read during boot.
+ * Must be called from a real user gesture (pointer/key) so Chromium may show
+ * its permission prompt. Returns the track ids that were reconnected.
+ */
+export async function resolvePendingLocalFileHandles(): Promise<string[]> {
+  if (!pendingFileHandles.size) return [];
+  const entries = [...pendingFileHandles.entries()];
+  // Start every request synchronously while the user activation is still live.
+  const permissions = entries.map(([, handle]) => {
+    try {
+      return handle.requestPermission ? handle.requestPermission({ mode: 'read' }) : Promise.resolve('granted' as PermissionState);
+    } catch {
+      return Promise.resolve('denied' as PermissionState);
+    }
+  });
+  const states = await Promise.all(permissions);
+  const restored: string[] = [];
+  for (let index = 0; index < entries.length; index += 1) {
+    if (states[index] !== 'granted') continue;
+    const [id, handle] = entries[index];
+    try {
+      const file = await handle.getFile();
+      if (!useLibraryStore.getState().tracks.some((track) => track.id === id)) {
+        pendingFileHandles.delete(id);
+        continue;
+      }
+      useLibraryStore.getState().updateTrack(id, { src: URL.createObjectURL(file) });
+      pendingFileHandles.delete(id);
+      restored.push(id);
+    } catch {
+      // Keep the entry pending so another gesture can retry.
+    }
+  }
+  return restored;
 }
 
 /**
