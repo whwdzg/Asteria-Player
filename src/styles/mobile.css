@@ -1133,24 +1133,13 @@
   background: var(--bg);
 }
 
-/* Installed Chromium PWA: custom titlebar, opaque titlebar band and window drag area.
-   Nothing from the app is allowed to paint behind the native titlebar. */
+/* Installed Chromium PWA: immersive transparent titlebar and window drag area.
+   The page background shows through the native overlay without a separate bar. */
 .is-wco {
   --wco-titlebar-top: env(titlebar-area-y, 0px);
   --wco-titlebar-height: env(titlebar-area-height, 40px);
 }
 
-.is-wco .app::before {
-  content: "";
-  position: fixed;
-  top: var(--wco-titlebar-top);
-  right: 0;
-  left: 0;
-  z-index: 79;
-  height: var(--wco-titlebar-height);
-  background: var(--bg-deep);
-  pointer-events: none;
-}
 
 .is-wco .app-header {
   position: fixed;
@@ -1192,6 +1181,11 @@
 
 .is-wco .brand-name {
   font-size: 12px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+.is-wco .brand-mark {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
 .is-wco .brand-tagline {
